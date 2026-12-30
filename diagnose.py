@@ -21,7 +21,7 @@ def diagnostic(mode, seed):
     keras.backend.clear_session()
     keras.utils.set_random_seed(seed)
     x, y = load_video()
-    if mode in ("calibrated", "token_session"):
+    if mode in ("calibrated", "token_session", "wide_session"):
         x = standardize(x, (1, 3))
     else:
         x = standardize(x, (2, 3, 4))
@@ -35,14 +35,14 @@ def diagnostic(mode, seed):
     else:
         model = build_transformer(
             x.shape[1:],
-            256,
+            32 if mode.startswith("wide_") else 256,
             4,
-            4,
+            128 if mode.startswith("wide_") else 4,
             4,
             [128],
             dropout=0.25,
             mlp_dropout=0.4,
-            positions=mode in ("positions", "calibrated"),
+            positions=mode in ("positions", "calibrated", "wide_trial", "wide_session"),
             legacy_pooling=mode == "legacy",
         )
     model.compile(
@@ -97,6 +97,8 @@ if __name__ == "__main__":
             "positions",
             "calibrated",
             "token_trial",
+            "wide_trial",
+            "wide_session",
             "token_session",
         ],
     )

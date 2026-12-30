@@ -10,7 +10,7 @@ import numpy as np
 from tensorflow import keras
 
 from callbacks import create_callbacks
-from data_1d import NAMES, SHAPE, load_split
+from data_1d import NAMES, SHAPE, load_split, normalization
 from report import evaluate
 from transformer import build_transformer
 
@@ -37,6 +37,9 @@ def train(
             raise FileExistsError(f"Use a new run directory: {output}")
         output.mkdir(parents=True)
         demo_data(data_dir, seed)
+    method = normalization(data_dir, "train")
+    if any(normalization(data_dir, k) != method for k in ("val", "test")):
+        raise ValueError("Inconsistent normalization across splits")
     x, y, offset = load_split(data_dir, "train")
     val_x, val_y, _ = load_split(data_dir, "val", offset)
     if not demo:
@@ -52,9 +55,9 @@ def train(
     else:
         model = build_transformer(
             SHAPE,
-            head_size=256,
+            head_size=32,
             num_heads=4,
-            ff_dim=4,
+            ff_dim=128,
             num_transformer_blocks=4,
             mlp_units=[128],
             mlp_dropout=0.4,
@@ -63,6 +66,9 @@ def train(
     config = {
         "synthetic": demo,
         "encoder": encoder,
+        "normalization": method,
+        "ff_dim": 128,
+        "head_size": 32,
         "seed": seed,
         "data_dir": str(data_dir),
         "epochs": epochs,

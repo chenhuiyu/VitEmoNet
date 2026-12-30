@@ -56,7 +56,7 @@ def moments(x):
     return np.concatenate([x.mean(-2), x.std(-2)], axis=-1)
 
 
-def benchmark():
+def benchmark(seed=42):
     x, y = load_video()
     features = standardize(moments(x), (1,))
     folds = []
@@ -66,7 +66,7 @@ def benchmark():
         def inputs(ids):
             return features[ids].reshape(-1, 5, 128), y[ids].ravel()
 
-        net, epoch = fit(*inputs(train), *inputs(val), seed=42)
+        net, epoch = fit(*inputs(train), *inputs(val), seed=seed)
         te, truth = inputs(test)
         pred = net(te, training=False).numpy().argmax(1)
         metrics = measure(truth, pred, 3)
@@ -80,8 +80,17 @@ def benchmark():
             }
         )
         print(i, epoch, metrics["accuracy"], flush=True)
-    report("EmoEEG-MC / compact Transformer", NAMES, folds, "results/compact.json")
+    report(
+        "EmoEEG-MC / compact Transformer",
+        NAMES,
+        folds,
+        ("results/compact.json" if seed == 42 else f"results/compact_{seed}.json"),
+    )
 
 
 if __name__ == "__main__":
-    benchmark()
+    import argparse
+
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--seed", type=int, default=42)
+    benchmark(cli.parse_args().seed)

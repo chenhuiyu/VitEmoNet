@@ -112,3 +112,30 @@ def test_token_electrode_projection_round_trip(tmp_path):
     np.testing.assert_allclose(
         reloaded(x, training=False), net(x, training=False), atol=1e-5
     )
+
+
+def test_bad_trial_does_not_contaminate_other_trials():
+    from data_1d import session_stats
+
+    session = {
+        f"de_LDS{i}": np.random.default_rng(i).normal(size=(62, 25, 5))
+        for i in range(1, 16)
+    }
+    session["de_LDS15"][0, 0, 0] = np.nan
+    with pytest.raises(ValueError, match="de_LDS15"):
+        session_stats(session)
+
+
+def test_check_normalization(tmp_path):
+    from inference import check_normalization
+
+    model = tmp_path / "best.keras"
+    features = tmp_path / "incoming" / "input.npy"
+    features.parent.mkdir()
+    (tmp_path / "run.json").write_text('{"normalization":"session"}')
+    with pytest.raises(ValueError, match="Missing"):
+        check_normalization(model, features)
+    check_normalization(model, features, "session")
+    (features.parent / "splits.json").write_text('{"test":{"normalization":"trial"}}')
+    with pytest.raises(ValueError, match="mismatch"):
+        check_normalization(model, features, "session")

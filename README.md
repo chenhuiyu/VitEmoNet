@@ -16,6 +16,8 @@ The historical classifier compressed 128 features to five band scores. On a smal
 
 ![Class collapse across six diagnostic runs](docs/ablation.svg)
 
+**Compact Transformer stability.** With identical subject folds, seeds [7](results/compact_7.json) · [42](results/compact.json) · [123](results/compact_123.json) scored 37.17% / 39.57% / 37.31% balanced accuracy (mean **38.02%**). The headline uses seed 42. See the [encoder width diagnostics](docs/experiments.md#encoder-width-and-normalization) for the separate three-person test.
+
 ### Who benefits from calibration?
 
 Across the same participants, 28 improved, 23 declined and three stayed level. The paired gain averaged **4.39 percentage points** (95% participant bootstrap interval +0.07 to +8.92).
@@ -102,3 +104,5 @@ python -m pytest -q tests
 ```
 
 Related work by Huiyu Chen · [SleepZzNet](https://github.com/chenhuiyu/SleepZzNet) · [OpenBCI eye movement](https://github.com/chenhuiyu/OpenBCI-EOG-Movement)
+
+When predicting, keep the matching splits.json beside the features. For an unlabeled file without a manifest, declare the original preprocessing with `--normalization trial` or `--normalization session`. This validates the mode and does not transform the input.

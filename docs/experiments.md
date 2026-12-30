@@ -25,6 +25,19 @@ The old encoder also lacked position information. Without position embeddings, p
 
 The old head got 24 negative trials right and no neutral or positive trials right. Axis correction alone did not fix collapse. Session calibration raised balanced accuracy in the original backbone, but even that run missed every positive trial. The token model with trial scaling never predicted neutral. With session scaling, it recovered five of nine neutral trials. Only 252 training examples are available for over one million parameters in the original network or 439,811 in the token model. This is a small-data stress test. The experiment cannot isolate a unique cause for historical SEED performance. It uses a different cohort, sample size, training duration and evaluation procedure.
 
+### Encoder width and normalization
+
+The band-time encoder now uses 32 dimensions per attention head and a 128-unit feed-forward layer (previously 256 and 4). Both settings changed together. The table uses the same 63 held-out video trials from people 16–18 as the diagnostic above. Each row links to training history and predictions summarized by class. This small test cannot establish a gain on SEED.
+
+| Scaling · seed | Accuracy | Balanced accuracy | Macro-F1 |
+| --- | ---: | ---: | ---: |
+| [trial · 7](../results/wide_trial-7.json) | 39.68% | 30.86% | 19.38% |
+| [session · 7](../results/wide_session-7.json) | 46.03% | 48.15% | 43.73% |
+| [trial · 42](../results/wide_trial-42.json) | 36.51% | 35.80% | 26.11% |
+| [session · 42](../results/wide_session-42.json) | 49.21% | 53.09% | 50.78% |
+| [trial · 123](../results/wide_trial-123.json) | 44.44% | 34.57% | 22.61% |
+| [session · 123](../results/wide_session-123.json) | 41.27% | 34.57% | 34.53% |
+
 ## Full video cohort
 
 [EmoEEG-MC](https://openneuro.org/datasets/ds005540/versions/1.0.7) by Xin Xu, Xinke Shen and colleagues · [Dataset paper](https://doi.org/10.1038/s41597-025-05349-2) · CC0 · [File hashes](../emo.sha256).
@@ -68,7 +81,11 @@ python -m pip install -r requirements.txt -r requirements-benchmark.txt
 python download_emo.py
 python benchmark.py
 python kernels.py
-python compact.py
+for seed in 7 42 123; do
+  python compact.py --seed "$seed"
+  python diagnose.py wide_trial --seed "$seed"
+  python diagnose.py wide_session --seed "$seed"
+done
 python controls.py
 python uncertainty.py
 python token_cv.py

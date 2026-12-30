@@ -8,7 +8,16 @@ from emotion_data import decode
 
 
 def test_reports_are_pooled_not_fold_averages():
-    for name in ["benchmark", "controls", "kernel", "compact", "new_clips", "token_cv"]:
+    for name in [
+        "benchmark",
+        "controls",
+        "kernel",
+        "compact",
+        "compact_7",
+        "compact_123",
+        "new_clips",
+        "token_cv",
+    ]:
         data = json.loads(Path(f"results/{name}.json").read_text())
         ids = [s for fold in data["folds"] for s in fold["test_subjects"]]
         assert sorted(ids) == list(range(1, 55))
@@ -64,6 +73,18 @@ def test_uncertainty_bootstrap_matches_benchmark():
     second = bootstrap(cms, repeats=200, seed=1)
     for name in cms:
         assert np.array_equal(
-            first[name]["balanced_accuracy"], second[name]["balanced_accuracy"])
+            first[name]["balanced_accuracy"], second[name]["balanced_accuracy"]
+        )
     lo, hi = data["models"]["session_z"]["balanced_accuracy_ci95"]
     assert lo < bench["pooled"]["session_z"]["balanced_accuracy"] < hi
+
+
+def test_wide_diagnostics_match_held_out_trials():
+    for mode in ("wide_trial", "wide_session"):
+        for seed in (7, 42, 123):
+            d = json.loads(Path(f"results/{mode}-{seed}.json").read_text())
+            assert (d["mode"], d["seed"], d["test_subjects"]) == (mode, seed, [16, 18])
+            cm = np.asarray(d["confusion"])
+            assert cm.sum(axis=1).tolist() == [27, 9, 27]
+            for key in ("accuracy", "balanced_accuracy", "macro_f1"):
+                assert np.isclose(d[key], scores(cm)[key])

@@ -22,6 +22,12 @@ def windows(trial, calibration=None):
     if not np.isfinite(x).all() or x.std() == 0:
         raise ValueError("Invalid or constant DE trial")
     mean, scale = (x.mean(), x.std()) if calibration is None else calibration
+    if (
+        not np.isfinite(mean).all()
+        or not np.isfinite(scale).all()
+        or np.any(np.asarray(scale) <= 0)
+    ):
+        raise ValueError("Invalid calibration")
     x = (x - mean) / scale
     frames = x.transpose(1, 2, 0)[: x.shape[1] // width * width]
     return frames.reshape(-1, width, bands, channels).transpose(0, 2, 1, 3)
@@ -29,7 +35,21 @@ def windows(trial, calibration=None):
 
 def session_stats(session):
     """Fit a separate per-band/electrode scale within one unlabeled session."""
-    trials = [session[f"de_LDS{i}"] for i in range(1, 16)]
+    trials = []
+    for i in range(1, 16):
+        key = f"de_LDS{i}"
+        if key not in session:
+            raise ValueError(f"Missing {key}")
+        trial = np.asarray(session[key], dtype=np.float32)
+        if (
+            trial.ndim != 3
+            or trial.shape[::2] != (62, 5)
+            or trial.shape[1] < 25
+            or not np.isfinite(trial).all()
+            or trial.std() == 0
+        ):
+            raise ValueError(f"Invalid session trial {key}")
+        trials.append(trial)
     x = np.concatenate(trials, axis=1).astype(np.float32)
     return x.mean(1, keepdims=True), np.maximum(x.std(1, keepdims=True), 1e-6)
 
@@ -112,3 +132,14 @@ if __name__ == "__main__":
     cli.add_argument("--test-subject", type=int, default=9)
     cli.add_argument("--normalization", choices=["trial", "session"], default="trial")
     print(prepare(**vars(cli.parse_args())))
+
+
+def normalization(root, split):
+    path = root / "splits.json"
+    if not path.exists():
+        return None
+    info = json.loads(path.read_text())
+    value = info[split]["normalization"]
+    if value not in ("trial", "session"):
+        raise ValueError("Unknown normalization")
+    return value
