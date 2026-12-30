@@ -1,6 +1,6 @@
 import tensorflow as tf
-from tensorflow import keras
-from tensorflow.keras import layers
+import keras
+from keras import layers
 
 # DATA
 INPUT_SHAPE = (25, 9, 9, 5)
@@ -8,7 +8,11 @@ NUM_CLASSES = 3
 
 # TUBELET EMBEDDING
 PATCH_SIZE = (3, 3, 1)
-NUM_PATCHES = (INPUT_SHAPE[0] // PATCH_SIZE[0])**2
+NUM_PATCHES = (
+    (INPUT_SHAPE[0] // PATCH_SIZE[0])
+    * (INPUT_SHAPE[1] // PATCH_SIZE[1])
+    * (INPUT_SHAPE[2] // PATCH_SIZE[2])
+)
 
 # ViViT ARCHITECTURE
 LAYER_NORM_EPS = 1e-6
@@ -17,9 +21,12 @@ NUM_HEADS = 2
 NUM_LAYERS = 8
 
 
+@keras.saving.register_keras_serializable(package="vitemonet")
 class TubeletEmbedding(layers.Layer):
-    def __init__(self, embed_dim=9, patch_size=2, **kwargs):
+    def __init__(self, embed_dim=PROJECTION_DIM, patch_size=PATCH_SIZE, **kwargs):
         super().__init__(**kwargs)
+        self.embed_dim = embed_dim
+        self.patch_size = patch_size
         self.projection = layers.Conv3D(
             filters=embed_dim,
             kernel_size=patch_size,
@@ -30,6 +37,7 @@ class TubeletEmbedding(layers.Layer):
 
     def get_config(self):
         config = super().get_config().copy()
+        config.update({"embed_dim": self.embed_dim, "patch_size": self.patch_size})
         return config
 
     def call(self, videos):
@@ -38,8 +46,9 @@ class TubeletEmbedding(layers.Layer):
         return flattened_patches
 
 
+@keras.saving.register_keras_serializable(package="vitemonet")
 class PositionalEncoder(layers.Layer):
-    def __init__(self, embed_dim=9, **kwargs):
+    def __init__(self, embed_dim=PROJECTION_DIM, **kwargs):
         super().__init__(**kwargs)
         self.embed_dim = embed_dim
 

@@ -108,15 +108,19 @@ def random_baseline_accuracy(test_labels: np.ndarray, n_classes: int = 3):
 def run_experiment(output_path, logger, trainloader, validloader, testloader, class_weight_dict):
     input_shape = (5, 25, 62)
 
+    # head_size=256/ff_dim=4 previously saturated attention and crushed
+    # the feed-forward representation (62 -> 4 -> 62).  Keep dimensions
+    # comparable to embed_dim instead.
     model = build_transformer(
         input_shape,
-        head_size=256,
+        head_size=32,
         num_heads=4,
-        ff_dim=4,
+        ff_dim=128,
         num_transformer_blocks=4,
         mlp_units=[128],
-        mlp_dropout=0.4,
-        dropout=0.25,
+        mlp_dropout=0.2,
+        dropout=0.1,
+        embed_dim=128,
     )
 
     with open(os.path.join(output_path, "model_summary.log"), "w") as f:
