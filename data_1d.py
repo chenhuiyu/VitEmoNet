@@ -1,146 +1,101 @@
-'''
-Date: 2021-07-13 23:37:15
-LastEditors: Chenhuiyu
-LastEditTime: 2021-08-05 20:30:39
-FilePath: \\2021-07-AttenEmotionNet\\data_processing\\generate_npy.py
-'''
-import os
-import scipy.io
+"""Turn SEED de_LDS trials into subject-disjoint, non-overlapping windows."""
+
+import argparse
+import json
+import re
+from pathlib import Path
+
 import numpy as np
+from scipy.io import loadmat
+
+SHAPE = (5, 25, 62)
+SPLITS = ("train", "val", "test")
+NAMES = ["negative", "neutral", "positive"]
 
 
-def awgn(x, snr=30):
-    '''
-    加入高斯白噪声 Additive White Gaussian Noise
-    :param x: 原始信号
-    :param snr: 信噪比
-    :return: 加入噪声后的信号
-    '''
-    seed = np.random.randint(0, 955)
-    np.random.seed(seed)  # 设置随机种子
-    snr = 10**(snr / 10.0)
-    xpower = np.sum(x**2) / len(x)
-    npower = xpower / snr
-    noise = np.random.randn(x.shape[0], x.shape[1], x.shape[2]) * np.sqrt(npower)
-    return x + noise
+def windows(trial):
+    """Z-score one offline trial, then drop only its incomplete final window."""
+    bands, width, channels = SHAPE
+    x = np.asarray(trial, dtype=np.float32)
+    if x.ndim != 3 or x.shape[::2] != (channels, bands) or x.shape[1] < width:
+        raise ValueError(f"Expected (62, time >= 25, 5), got {x.shape}")
+    if not np.isfinite(x).all() or x.std() == 0:
+        raise ValueError("Invalid or constant DE trial")
+    x = (x - x.mean()) / x.std()
+    frames = x.transpose(1, 2, 0)[: x.shape[1] // width * width]
+    return frames.reshape(-1, width, bands, channels).transpose(0, 2, 1, 3)
 
 
-def standardization(data):
-    mu = np.mean(data)
-    sigma = np.std(data)
-    return (data - mu) / sigma
+def prepare(source, output, val_subject=10, test_subject=9):
+    if val_subject == test_subject:
+        raise ValueError("Validation and test subjects must differ")
+    labels = loadmat(source / "label.mat")["label"].ravel()
+    if len(labels) != 15 or set(labels) != {-1, 0, 1}:
+        raise ValueError("Expected 15 SEED trial labels encoded as -1, 0, 1")
+    groups = {split: [] for split in SPLITS}
+    for path in sorted(source.glob("*.mat")):
+        match = re.fullmatch(r"(\d+)_.+\.mat", path.name)
+        if match:
+            subject = int(match[1])
+            split = {val_subject: "val", test_subject: "test"}.get(subject, "train")
+            groups[split].append((subject, path))
+    if not all(groups.values()):
+        raise ValueError(
+            "Need <subject>_<session>.mat files for train, validation and test"
+        )
+    output.mkdir(parents=True, exist_ok=False)
+    manifest = {}
+    for split, files in groups.items():
+        xs, ys = [], []
+        for subject, path in files:
+            session = loadmat(path)
+            for index, label in enumerate(labels, 1):
+                key = f"de_LDS{index}"
+                if key not in session:
+                    raise ValueError(f"{path} lacks {key}")
+                batch = windows(session[key])
+                xs.append(batch)
+                ys.extend([int(label) + 1] * len(batch))
+        np.save(output / f"{split}_data.npy", np.concatenate(xs))
+        np.save(output / f"{split}_label.npy", np.asarray(ys, dtype=np.int32))
+        manifest[split] = {
+            "subjects": sorted({s for s, _ in files}),
+            "sessions": [p.name for _, p in files],
+            "windows": len(ys),
+        }
+    (output / "splits.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
 
 
-def map_to_2d(data_1d):
-    data_2d = np.zeros((data_1d.shape[0], 9, 9, 5))
-    data_2d[:, 0, 3:6, :] = data_1d[:, 0:3, :]
-    data_2d[:, 1, 3, :] = data_1d[:, 3, :]
-    data_2d[:, 1, 5, :] = data_1d[:, 4, :]
-    data_2d[:, 2, :, :] = data_1d[:, 5:14, :]
-    data_2d[:, 3, :, :] = data_1d[:, 14:23, :]
-    data_2d[:, 4, :, :] = data_1d[:, 23:32, :]
-    data_2d[:, 5, :, :] = data_1d[:, 32:41, :]
-    data_2d[:, 6, :, :] = data_1d[:, 41:50, :]
-    data_2d[:, 7, 1:8, :] = data_1d[:, 50:57, :]
-    data_2d[:, 8, 2:7, :] = data_1d[:, 57:62, :]
-    return data_2d
+def validate_features(x):
+    if x.ndim != 4 or x.shape[1:] != SHAPE or not len(x):
+        raise ValueError(f"Expected (N, 5, 25, 62), got {x.shape}")
+    x = x.astype(np.float32, copy=False)
+    if not np.isfinite(x).all():
+        raise ValueError("Features contain NaN or Inf")
+    return x
 
 
-dataset_path = 'E:/dataset/EEG-Emotion/SEED/ExtractedFeatures'
-label_file = os.path.join(dataset_path, 'label.mat')
-label = scipy.io.loadmat(label_file)
-label_dict = label['label'].squeeze() + 1
-# print(label)
+def load_split(root, split, offset=None):
+    x = validate_features(np.load(root / f"{split}_data.npy"))
+    y = np.load(root / f"{split}_label.npy").reshape(-1)
+    if len(y) != len(x) or not np.isin(y, [-1, 0, 1, 2, 3]).all():
+        raise ValueError(f"Invalid {split} labels or sample count")
+    if offset is None:
+        # Never inspect held-out labels to decide how to train.
+        offset = int(y.min())
+        if set(y) != set(range(offset, offset + 3)):
+            raise ValueError("Training must contain all three consecutive classes")
+    y = y.astype(np.int32) - offset
+    if not np.isin(y, [0, 1, 2]).all():
+        raise ValueError(f"Inconsistent label encoding in {split}")
+    return x, y, offset
 
-train_data = []
-train_label = []
-test_data = []
-test_label = []
-val_data = []
-val_label = []
-for j, file in enumerate(os.listdir(dataset_path)):
-    if len(file.split('_')) == 2:
-        # 第i个被试
-        subject_i = int(file.split('_')[0])
-        # 每个被试有3个section
-        section_j = j % 3
 
-        print('subject:', subject_i, ' section:', section_j, file)
-        # 读取被试subject_i第section_j次实验的数据，其中包含15个trails
-        data = scipy.io.loadmat(os.path.join(dataset_path, file))
-        # 对每个trail进行处理
-        # trail_id = 1
-        for trail_id in range(1, 16):
-            for key in data.keys():
-                if key == 'de_LDS' + str(trail_id):
-                    # print(key)
-                    # 读取de特征值，shape(62,2XX,5)
-                    # 表示62个导联数，2xx个时间点，5个频带
-                    de_data = data[key]
-
-                    CropLength = 25
-
-                    # if section_j == 0:
-                    if subject_i == 10:
-                        # if subject_i % 2 == 0:
-                        data_1d = de_data.transpose((1, 0, 2))
-                        data_1d = standardization(data_1d)
-                        label = label_dict[trail_id - 1]
-
-                        for i in range(0, len(data_1d), CropLength):
-                            if i + CropLength > len(data_1d):
-                                break
-                            val_data.append(data_1d[i:i + CropLength].transpose(2, 0, 1))
-                            val_label.append(label)
-
-                    elif subject_i == 9:
-                        data_1d = de_data.transpose((1, 0, 2))
-                        data_1d = standardization(data_1d)
-                        label = label_dict[trail_id - 1]
-
-                        for i in range(0, len(data_1d), CropLength):
-                            if i + CropLength > len(data_1d):
-                                break
-                            test_data.append(data_1d[i:i + CropLength].transpose(2, 0, 1))
-                            test_label.append(label)
-
-                    else:
-                        data_1d = de_data.transpose((1, 0, 2))
-                        data_1d = standardization(data_1d)
-                        label = label_dict[trail_id - 1]
-
-                        for i in range(0, len(data_1d), CropLength):
-                            if i + CropLength > len(data_1d):
-                                break
-                            train_data.append(data_1d[i:i + CropLength].transpose(2, 0, 1))
-                            train_label.append(label)
-
-                        # for i in range(5):
-                        #     data_1d = de_data.transpose((1, 0, 2))
-                        #     data_1d = standardization(data_1d)
-                        #     data_1d = awgn(data_1d, snr=30)
-                        #     data_2d = map_to_2d(data_1d)
-                        #     label = label_dict[trail_id - 1]
-
-                        #     for i in range(0, len(data_2d), CropLength):
-                        #         if i + CropLength > len(data_2d):
-                        #             break
-                        #         train_data.append(data_2d[i:i + CropLength])
-                        #         train_label.append(label)
-
-train_data = np.array(train_data)
-train_label = np.array(train_label)
-val_data = np.array(val_data)
-val_label = np.array(val_label)
-test_data = np.array(test_data)
-test_label = np.array(test_label)
-
-data_path = ".\\input_data_1d"
-np.save(os.path.join(data_path, "train_data.npy"), train_data)
-np.save(os.path.join(data_path, "train_label.npy"), train_label)
-
-np.save(os.path.join(data_path, "val_data.npy"), val_data)
-np.save(os.path.join(data_path, "val_label.npy"), val_label)
-
-np.save(os.path.join(data_path, "test_data.npy"), test_data)
-np.save(os.path.join(data_path, "test_label.npy"), test_label)
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", type=Path)
+    cli.add_argument("--output", type=Path, default=Path("input_data_1d"))
+    cli.add_argument("--val-subject", type=int, default=10)
+    cli.add_argument("--test-subject", type=int, default=9)
+    print(prepare(**vars(cli.parse_args())))

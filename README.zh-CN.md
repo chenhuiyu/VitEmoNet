@@ -1,111 +1,46 @@
 # VitEmoNet
 
-基于 Transformer 的 SEED 脑电情绪识别项目。
+**换一个人，脑电情绪分类模型还能泛化吗？** VitEmoNet 使用 SEED 的微分熵（DE）特征，预测负性、中性、正性三类刺激标签。默认实验把两名受试者的全部会话分别留作验证和测试。
 
-## 项目简介
+[English](README.md) · [特征转换](data_1d.py) · [模型结构](transformer.py) · [测试](tests/test_pipeline.py)
 
-VitEmoNet 面向 3 分类 EEG 情绪识别任务，使用 DE 特征作为输入，重点提供：
+![五个频带、25 帧和 62 个电极的脑电特征经过位置编码和四层 Transformer 后输出三类概率](docs/model.svg)
 
-- 清晰可复现的训练流程
-- 可扩展的模型结构
-- 便于实验迭代的工程化脚本
+## 快速体验
 
-## 项目特点
-
-- Transformer 主干用于时序-通道特征建模
-- 支持 `input_data_1d` / `input_data` 两种预处理数据目录
-- 支持类别不平衡的加权训练
-- 提供训练日志、评估与推理入口
-
-## 目录结构
-
-```text
-VitEmoNet/
-├── train.py              # 训练入口
-├── inference.py          # 推理脚本
-├── transformer.py        # Transformer 模型定义
-├── vivit.py              # 可选的视频式 transformer 模块
-├── callbacks.py          # 回调与 checkpoint
-├── metrics.py            # 混淆矩阵与指标工具
-├── data.py               # 数据处理辅助脚本
-├── data_1d.py            # 1D 特征生成脚本
-├── data_2d.py            # 2D 特征生成脚本
-└── logger.py             # 日志工具
-```
-
-## 数据集
-
-本项目适配 **SEED** 脑电情绪数据（3 分类）。
-
-默认期望的预处理文件：
-
-- `input_data_1d/train_data.npy`
-- `input_data_1d/train_label.npy`
-- `input_data_1d/val_data.npy`
-- `input_data_1d/val_label.npy`
-- `input_data_1d/test_data.npy`
-- `input_data_1d/test_label.npy`
-
-（若使用另一种特征格式，也可放在 `input_data/` 目录，文件名一致。）
-
-## 环境依赖
-
-建议环境：
-
-- Python 3.8+
-- TensorFlow 2.x
-- NumPy
-- scikit-learn
-- Matplotlib
-
-示例安装：
+在 Python 3.12 虚拟环境中运行。示例用合成数据训练一轮完整模型，选取检查点，重新加载，最后导出预测。无需 SEED 数据。
 
 ```bash
-pip install tensorflow numpy scikit-learn matplotlib scipy
+python -m pip install -r requirements.txt
+python train.py --demo --output save/demo
+python inference.py save/demo/best.keras save/demo/synthetic/test_data.npy \
+  --output save/demo/predictions.csv
 ```
 
-## 训练
+`predictions.csv` 按输入顺序保存窗口编号、分类结果和三类概率。合成数据只验证流程，不能用于判断模型效果。每次运行请使用新的输出路径。
+
+## 跨受试者实验
+
+准备已获授权的 SEED `ExtractedFeatures` 目录，内含 `label.mat` 和按 `受试者编号_会话.mat` 命名的文件。每次会话需要 `de_LDS1` 至 `de_LDS15`，形状为 `(62, 时间点数, 5)`。
 
 ```bash
-python3 train.py
+python data_1d.py /path/to/ExtractedFeatures --output input_data_1d \
+  --val-subject 10 --test-subject 9
+python train.py --data-dir input_data_1d --output save/subject-09 \
+  --epochs 50 --batch-size 32 --learning-rate 0.001 --seed 42
+python inference.py save/subject-09/best.keras input_data_1d/test_data.npy \
+  --output save/subject-09/predictions.csv
 ```
 
-训练输出保存于：
+| 阶段 | 实验设计 |
+| --- | --- |
+| 数据划分 | 先按人分组，再切窗。10 号用于验证，9 号用于测试，其余用于训练。`splits.json` 记录每组人员和文件。 |
+| 特征处理 | 在单次完整试验内标准化，再切成互不重叠的 25 帧窗口，舍弃末尾不足一窗的部分。该做法适用于离线分析。 |
+| 模型 | 输入为 5 个频带 × 25 帧 × 62 个电极。分别加入频带和时间位置编码，经四层多头注意力，先沿时间池化，再经 MLP 和频带池化，输出三类概率。 |
+| 评估 | 只用训练集计算类别权重。按验证损失选取 `best.keras`，再读取测试集。`metrics.json` 汇总窗口级准确率、宏平均 F1、Cohen’s κ 和各类指标。 |
 
-- `save/<timestamp>/train.log`
-- `save/<timestamp>/model_summary.log`
-- callbacks 生成的 checkpoint 与可视化结果
+一次留出实验只代表一名测试受试者。评估跨人稳定性时，可轮换测试受试者并保持验证人员独立，汇总各人的指标分布。当前版本没有报告真实 SEED 成绩。
 
-## 推理
+已有 NumPy 数据可跳过转换步骤。每组需要 `{train,val,test}_data.npy` 和相应的标签文件，数据形状为 `(N, 5, 25, 62)`。标签按负性到正性排序，可使用 `-1/0/1`、`0/1/2` 或 `1/2/3`。训练集须有三类，三组编码须一致。
 
-```bash
-python3 inference.py
-```
-
-请根据本地环境修改脚本中的模型路径和数据路径。
-
-## 模型说明
-
-`train.py` 默认模型配置：
-
-- 输入尺寸：`(5, 25, 62)`
-- 多层 Transformer Encoder
-- 池化 + MLP 分类头
-- 3 分类 softmax 输出
-
-## 可调参数
-
-可在 `train.py` 中调整：
-
-- 学习率
-- batch size
-- 训练轮数
-- Transformer 深度、头数、MLP 维度
-
-## 引用
-
-如果这个项目对你的研究或工程有帮助，欢迎引用本仓库与相关 SEED 资料。
-
-## License
-
-可在此补充你希望使用的开源许可证信息。
+新版加入了可学习位置编码，并调整了池化轴，需重新训练。旧版 HDF5 权重、二维特征脚本和 `vivit.py` 属于其他实验。自行加载新模型前，先 `import transformer` 注册自定义层。
