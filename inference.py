@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from tensorflow import keras
 
+import token_transformer  # noqa: F401 - register PatchEmbedding
 import transformer  # noqa: F401 - register BandTimeEmbedding for Keras deserialization
 from data_1d import NAMES, validate_features
 

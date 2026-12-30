@@ -26,7 +26,9 @@ def demo_data(root, seed):
         np.save(root / f"{split}_label.npy", np.arange(size) % 3)
 
 
-def train(data_dir, output, epochs, batch_size, learning_rate, seed, demo):
+def train(
+    data_dir, output, epochs, batch_size, learning_rate, seed, demo, encoder="band_time"
+):
     keras.utils.set_random_seed(seed)
     if demo:
         epochs, batch_size = 1, 3
@@ -43,18 +45,24 @@ def train(data_dir, output, epochs, batch_size, learning_rate, seed, demo):
         shutil.copyfile(data_dir / "splits.json", output / "splits.json")
     counts = np.bincount(y, minlength=3)
     weights = dict(enumerate((len(y) / (3 * counts)).tolist()))
-    model = build_transformer(
-        SHAPE,
-        head_size=256,
-        num_heads=4,
-        ff_dim=4,
-        num_transformer_blocks=4,
-        mlp_units=[128],
-        mlp_dropout=0.4,
-        dropout=0.25,
-    )
+    if encoder == "token":
+        from token_transformer import build_transformer as build_token
+
+        model = build_token(SHAPE)
+    else:
+        model = build_transformer(
+            SHAPE,
+            head_size=256,
+            num_heads=4,
+            ff_dim=4,
+            num_transformer_blocks=4,
+            mlp_units=[128],
+            mlp_dropout=0.4,
+            dropout=0.25,
+        )
     config = {
         "synthetic": demo,
+        "encoder": encoder,
         "seed": seed,
         "data_dir": str(data_dir),
         "epochs": epochs,
@@ -99,6 +107,7 @@ if __name__ == "__main__":
         type=Path,
         default=Path("save") / datetime.now().strftime("%Y%m%d-%H%M%S"),
     )
+    cli.add_argument("--encoder", choices=["band_time", "token"], default="band_time")
     cli.add_argument("--epochs", type=int, default=300)
     cli.add_argument("--batch-size", type=int, default=64)
     cli.add_argument("--learning-rate", type=float, default=1e-3)

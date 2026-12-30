@@ -57,3 +57,58 @@ def test_checkpoint_and_csv_roundtrip(tmp_path):
     )
     np.testing.assert_allclose(scores, net(x, training=False), atol=1e-5)
     np.testing.assert_allclose(scores.sum(1), 1, atol=1e-6)
+
+
+def test_session_calibration_and_trial_vote(tmp_path):
+    from data_1d import session_stats
+    from seed_baseline import train
+
+    savemat(tmp_path / "label.mat", {"label": [-1, 0, 1] * 5})
+    rng = np.random.default_rng(7)
+    session = {
+        f"de_LDS{i}": rng.normal(size=(62, 50, 5)) + (i % 3) for i in range(1, 16)
+    }
+    mean, std = session_stats(session)
+    assert mean.shape == std.shape == (62, 1, 5)
+    for i in (1, 9, 10):
+        savemat(tmp_path / f"{i}_s.mat", session)
+    root = tmp_path / "features"
+    prepare(tmp_path, root, normalization="session")
+    x, y, _ = load_split(root, "train")
+    np.testing.assert_allclose(x.mean((0, 2)), 0, atol=1e-5)
+    result = train(root, tmp_path / "result.json")
+    assert result["trial"]["n"] == 15 and result["window"]["n"] == 30
+
+
+def test_emotion_metrics_and_subject_isolation():
+    from benchmark import partitions
+    from benchmark_metrics import measure
+
+    for i in range(6):
+        assert sorted(np.concatenate(partitions(54, i))) == list(range(54))
+    stats = measure([0, 0, 1, 2], [0, 0, 0, 0], 3)
+    assert stats["balanced_accuracy"] == pytest.approx(1 / 3)
+    assert stats["accuracy"] == 0.5
+
+
+def test_legacy_vs_corrected_pooling():
+    from transformer import build_transformer
+
+    for legacy, width in [(True, 5), (False, 128)]:
+        model = build_transformer(SHAPE, 8, 2, 4, 1, [128], legacy_pooling=legacy)
+        assert model.layers[-1].input.shape[-1] == width
+
+
+def test_token_electrode_projection_round_trip(tmp_path):
+    from tensorflow import keras
+
+    from token_transformer import build_transformer
+
+    net = build_transformer(SHAPE)
+    assert net.layers[1].output.shape == (None, 125, 128)
+    x = np.random.default_rng(7).normal(size=(2, *SHAPE)).astype(np.float32)
+    net.save(tmp_path / "tokens.keras")
+    reloaded = keras.models.load_model(tmp_path / "tokens.keras", compile=False)
+    np.testing.assert_allclose(
+        reloaded(x, training=False), net(x, training=False), atol=1e-5
+    )
