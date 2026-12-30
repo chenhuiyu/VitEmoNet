@@ -1,57 +1,38 @@
-model = keras.models.load_model('save/checkpoint/weights-improvement-138-0.97.h5', custom_objects={'TubeletEmbedding': TubeletEmbedding, "PositionalEncoder": PositionalEncoder})
+"""Run a saved 1D Transformer on ordered DE windows without requiring labels."""
 
-NUM_SAMPLES_VIZ = 16
-testsamples, labels = next(iter(testloader))
-testsamples, labels = testsamples[:NUM_SAMPLES_VIZ], labels[:NUM_SAMPLES_VIZ]
-ground_truths = []
-preds = []
-videos = []
+import argparse
+import csv
+from pathlib import Path
 
-for i, (testsample, label) in enumerate(zip(testsamples, labels)):
-    # Generate gif
-    with io.BytesIO() as gif:
-        imageio.mimsave(gif, (testsample.numpy()[:, :, :, 0, :] * 255).astype("uint8"), "GIF", fps=5)
-        videos.append(gif.getvalue())
+import numpy as np
+from tensorflow import keras
 
-    # Get model prediction
-    output = model.predict(tf.expand_dims(testsample, axis=0))[0]
-    pred = np.argmax(output, axis=0)
-
-    ground_truths.append(label.numpy().astype("int"))
-    preds.append(pred)
+import transformer  # noqa: F401 - register BandTimeEmbedding for Keras deserialization
+from data_1d import NAMES, validate_features
 
 
-def make_box_for_grid(image_widget, fit):
-    """Make a VBox to hold caption/image for demonstrating option_fit values.
-
-    Source: https://ipywidgets.readthedocs.io/en/latest/examples/Widget%20Styling.html
-    """
-    # Make the caption
-    if fit is not None:
-        fit_str = "'{}'".format(fit)
-    else:
-        fit_str = str(fit)
-
-    h = ipywidgets.HTML(value="" + str(fit_str) + "")
-
-    # Make the green box with the image widget inside it
-    boxb = ipywidgets.widgets.Box()
-    boxb.children = [image_widget]
-
-    # Compose into a vertical box
-    vb = ipywidgets.widgets.VBox()
-    vb.layout.align_items = "center"
-    vb.children = [h, boxb]
-    return vb
+def predict(model, features, output, batch_size=64):
+    x = validate_features(np.load(features))
+    net = keras.models.load_model(model, compile=False)
+    scores = net.predict(x, batch_size=batch_size, verbose=0)
+    if scores.shape != (len(x), len(NAMES)) or not np.isfinite(scores).all():
+        raise ValueError("Expected three finite probabilities per window")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(
+            ["window", "class_id", "emotion", *[f"p_{name}" for name in NAMES]]
+        )
+        for i, row in enumerate(scores):
+            label = int(row.argmax())
+            writer.writerow([i, label, NAMES[label], *row])
+    print(f"Wrote {len(scores)} predictions to {output}")
 
 
-boxes = []
-for i in range(NUM_SAMPLES_VIZ):
-    ib = ipywidgets.widgets.Image(value=videos[i], width=100, height=100)
-    true_class = str(ground_truths[i])
-    pred_class = str(preds[i])
-    caption = f"T: {true_class} | P: {pred_class}"
-
-    boxes.append(make_box_for_grid(ib, caption))
-
-ipywidgets.widgets.GridBox(boxes, layout=ipywidgets.widgets.Layout(grid_template_columns="repeat(5, 200px)"))
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("model", type=Path)
+    cli.add_argument("features", type=Path)
+    cli.add_argument("--output", type=Path, default=Path("predictions.csv"))
+    cli.add_argument("--batch-size", type=int, default=64)
+    predict(**vars(cli.parse_args()))
