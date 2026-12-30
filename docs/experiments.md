@@ -45,6 +45,10 @@ Six consecutive groups of nine participants each serve once as the test group. F
 
 The two z-score RBF models differ only in normalization. The trial version uses one mean and scale over the trial. The session version estimates a mean and scale for each electrode and band across an individual's entire unlabeled session, including held-out participants separately. This is **offline, transductive calibration**. It cannot deliver first-trial predictions without calibration data. Both RBFs then average time, standardize features from training people only and use balanced weights, C=3 and the largest one-vs-rest decision score. For the session RBF, neutral recall is only 49/162 (30.25%). The best entry in a model comparison is exploratory. The lower validation-selected result is retained to show selection uncertainty.
 
+### Participant-level uncertainty
+
+[Uncertainty report](../results/uncertainty.json) — pooled trials from one person are not independent, so `uncertainty.py` reruns the same six folds for three fixed decoders, keeps one confusion matrix per participant, and cluster-bootstraps the 54 participants 10,000 times (seed 42). Pooled values reproduce the benchmark table exactly. Session calibration balanced accuracy is 43.28% with a 95% interval of 39.64–46.98%; per-trial calibration is 38.89% (36.01–41.91%) and the inductive logistic model 38.82% (35.94–41.70%). The paired session-minus-trial difference is +4.39 points (0.07–8.92), so calibration helps on these shared clips but the margin over per-trial scaling is not precise. Median per-participant balanced accuracy for session calibration is 40.74% (IQR 33.33–50.93%), and 70.4% of participants sit above the 33.33% chance level. The bootstrap is conditional on the fitted fold models and shared clips and does not refit, so it understates total uncertainty.
+
 ### Two controls
 
 - [Unseen clips](../results/controls.json) — hold out one of three clips per emotion in each of three rotations, alongside the held-out people. Fit with 14 clips per training person and calibrate test participants only on their seven test clips. Balanced accuracy falls to **40.26%** (accuracy 43.47%, macro-F1 40.01%). Less calibration and training data also change this comparison. A separate [moment-based control](../results/new_clips.json) reaches 34.71% balanced accuracy.
@@ -58,6 +62,7 @@ Use Python 3.12, NumPy 1.26.4, SciPy 1.17.1, scikit-learn 1.10.0, TensorFlow CPU
 python -m pip install -r requirements.txt -r requirements-benchmark.txt
 python download_emo.py
 python benchmark.py
+python uncertainty.py
 python kernels.py
 python compact.py
 python controls.py

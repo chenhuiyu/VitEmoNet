@@ -67,7 +67,7 @@ def benchmark():
         raw = x.mean(3)
         linear = make_pipeline(
             StandardScaler(),
-            LogisticRegression(C=0.03, class_weight="balanced", max_iter=1500),
+            LogisticRegression(alpha=1 / 0.03, class_weight="balanced", max_iter=1500),
         )
         pred = fit_scores(linear, raw, y, fit, test).argmax(-1)
         results["inductive"] = measure(truth, pred.ravel(), 3)

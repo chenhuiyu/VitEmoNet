@@ -45,3 +45,23 @@ def test_reported_shape_collapse():
         data = json.loads(Path(f"results/{name}-42.json").read_text())
         assert data["head_width"] == width
         assert np.asarray(data["confusion"]).sum() == 63
+
+
+def test_uncertainty_bootstrap_matches_benchmark():
+    from uncertainty import bootstrap
+
+    data = json.loads(Path("results/uncertainty.json").read_text())
+    bench = json.loads(Path("results/benchmark.json").read_text())
+    cms = {}
+    for name, model in data["models"].items():
+        cm = np.asarray(model["participant_confusions"])
+        assert cm.shape == (54, 3, 3)
+        assert cm.sum(axis=0).tolist() == bench["pooled"][name]["confusion"]
+        cms[name] = cm
+    first = bootstrap(cms, repeats=200, seed=1)
+    second = bootstrap(cms, repeats=200, seed=1)
+    for name in cms:
+        assert np.array_equal(
+            first[name]["balanced_accuracy"], second[name]["balanced_accuracy"])
+    lo, hi = data["models"]["session_z"]["balanced_accuracy_ci95"]
+    assert lo < bench["pooled"]["session_z"]["balanced_accuracy"] < hi
