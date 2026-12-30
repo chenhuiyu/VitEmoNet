@@ -1,5 +1,7 @@
 # VitEmoNet
 
+[![CI](https://github.com/chenhuiyu/VitEmoNet/actions/workflows/test.yml/badge.svg)](https://github.com/chenhuiyu/VitEmoNet/actions/workflows/test.yml) [![Last commit](https://img.shields.io/github/last-commit/chenhuiyu/VitEmoNet)](https://github.com/chenhuiyu/VitEmoNet/commits) [![Stars](https://img.shields.io/github/stars/chenhuiyu/VitEmoNet?style=flat)](https://github.com/chenhuiyu/VitEmoNet/stargazers)
+
 **Can EEG valence predictions transfer to someone new?** This repository pairs a SEED Transformer with a reproducible public-data investigation of class collapse on [EmoEEG-MC](https://openneuro.org/datasets/ds005540/versions/1.0.7).
 
 [中文说明](README.zh-CN.md) · [Diagnostics and experiments](docs/experiments.md) · [Fold reports](results/) · [Quick start](#quick-start) · [SEED training](#subject-level-experiment)
