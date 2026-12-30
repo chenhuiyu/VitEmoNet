@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="420" viewBox="0 0 1160 420" font-family="DejaVu Sans, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="516" viewBox="0 0 1160 516" font-family="DejaVu Sans, sans-serif" role="img">
 <title>Prediction counts from the 63-trial diagnostic split</title>
-<rect width="1160" height="420" rx="18" fill="#121d33"/>
+<rect width="1160" height="516" rx="18" fill="#121d33"/>
 <text x="34" y="42" font-weight="700" font-size="16" fill="#b4a8ff" text-anchor="start">CLASS COLLAPSE    /    DIAGNOSTIC SPLIT</text>
 <text x="34" y="86" font-weight="700" font-size="32" fill="#f5f7ff" text-anchor="start">Where did the 63 predictions go?</text>
 <rect x="690" y="65" width="17" height="17" rx="4" fill="#534498"/>
@@ -44,5 +44,19 @@
 <text x="1028" y="334" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">8</text>
 <rect x="875" y="313" width="10" height="28" fill="#14877a"/>
 <text x="1096" y="334" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">1</text>
-<text x="35" y="389" font-weight="400" font-size="17" fill="#bccce2" text-anchor="start">Held-out participants 16–18    /    Video DE    /    One seed    /    Counts follow the legend order</text>
+<text x="35" y="382" font-weight="400" font-size="17" fill="#e4e8f8" text-anchor="start">Tokens · trial scale</text>
+<rect x="255" y="361" width="90" height="28" fill="#534498"/>
+<text x="960" y="382" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">9</text>
+<rect x="345" y="361" width="0" height="28" fill="#d08636"/>
+<text x="1028" y="382" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">0</text>
+<rect x="345" y="361" width="540" height="28" fill="#14877a"/>
+<text x="1096" y="382" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">54</text>
+<text x="35" y="430" font-weight="400" font-size="17" fill="#e4e8f8" text-anchor="start">Tokens · session</text>
+<rect x="255" y="409" width="410" height="28" fill="#534498"/>
+<text x="960" y="430" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">41</text>
+<rect x="665" y="409" width="90" height="28" fill="#d08636"/>
+<text x="1028" y="430" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">9</text>
+<rect x="755" y="409" width="130" height="28" fill="#14877a"/>
+<text x="1096" y="430" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">13</text>
+<text x="35" y="485" font-weight="400" font-size="17" fill="#bccce2" text-anchor="start">Held-out participants 16–18    /    Video DE    /    One seed    /    Counts follow the legend order</text>
 </svg>

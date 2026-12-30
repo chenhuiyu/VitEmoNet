@@ -12,7 +12,7 @@ The old encoder also lacked position information. Without position embeddings, p
 
 ### Controlled diagnostic
 
-[Run script](../diagnose.py) · OpenNeuro EmoEEG-MC video DE, 64 channels. Participants 01–12 train, 13–15 validate, 16–18 test. This split has 252 training trials, 63 validation trials and 63 test trials. Use the first 25 of 30 frames after normalization. Four blocks, four heads of width 256 each, four-unit feed-forward bottleneck, dropout 0.25, MLP dropout 0.4, Adam 0.001, batch 32, balanced training weights, seed 42. Each run trains six epochs and restores minimum validation loss.
+[Run script](../diagnose.py) · OpenNeuro EmoEEG-MC video DE, 64 channels. Participants 01–12 train, 13–15 validate, 16–18 test. This split has 252 training trials, 63 validation trials and 63 test trials. Use the first 25 of 30 frames after normalization. The first four runs use four blocks, four heads of width 256 each, a four-unit feed-forward bottleneck, dropout 0.25 and MLP dropout 0.4. The last two use the [125-token variant](../token_transformer.py) adapted from [PR #2](https://github.com/chenhuiyu/VitEmoNet/pull/2). It projects each electrode vector to 128 dimensions, uses pre-normalization, four 32-dimensional heads, a 128-unit feed-forward layer and dropout 0.1/0.2. All runs use Adam 0.001, batch 32, balanced training weights and seed 42. Each run trains six epochs and restores minimum validation loss.
 
 | Incremental change | Head width | Best epoch | Accuracy | Balanced accuracy | Macro-F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -20,8 +20,10 @@ The old encoder also lacked position information. Without position embeddings, p
 | [Correct pooling axes](../results/pool-42.json) | 128 | 1 | 34.92% | 27.16% | 24.60% |
 | [Add band and time embeddings](../results/positions-42.json) | 128 | 2 | 39.68% | 30.86% | 20.76% |
 | [Also calibrate by session](../results/calibrated-42.json) | 128 | 1 | 39.68% | 38.27% | 29.87% |
+| [125 tokens · trial scale](../results/token_trial-42.json) | 128 | 1 | 42.86% | 33.33% | 25.31% |
+| [125 tokens · session scale](../results/token_session-42.json) | 128 | 2 | 47.62% | 49.38% | 46.46% |
 
-The old head got 24 negative trials right and no neutral or positive trials right. Axis correction alone did not fix collapse. Session calibration raised balanced accuracy, but even that run missed every positive trial. More than one million parameters and only 252 training examples make this a small-data stress test. The experiment cannot isolate a unique cause for historical SEED performance. It uses a different cohort, sample size, training duration and evaluation procedure.
+The old head got 24 negative trials right and no neutral or positive trials right. Axis correction alone did not fix collapse. Session calibration raised balanced accuracy in the original backbone, but even that run missed every positive trial. The token model with trial scaling never predicted neutral. With session scaling, it recovered five of nine neutral trials. Only 252 training examples are available for over one million parameters in the original network or 439,811 in the token model. This is a small-data stress test. The experiment cannot isolate a unique cause for historical SEED performance. It uses a different cohort, sample size, training duration and evaluation procedure.
 
 ## Full video cohort
 
@@ -29,7 +31,7 @@ The old head got 24 negative trials right and no neutral or positive trials righ
 
 Use all 54 complete participants and only the video session. Exclude 55–60 because their trials are incomplete across contexts. The author-provided reordered DE array is 64 electrodes × 630 seconds × 5 bands. Split it into 21 consecutive 30-second trials. Apply the published **reordered** category sequence. Group sadness, disgust and fear as negative, retain neutral, and group joy, tenderness and inspiration as positive. This mapping is an experimental choice. Targets describe the clips. No clip ID or participant ID enters the model.
 
-Six consecutive groups of nine participants each serve once as the test group. Fixed SVMs use the remaining 45 people. Models that select settings use the next nine for validation. The selected SVM and ridge refit on 45. The compact network restores its best checkpoint trained on 36. Pool confusion counts over all 1,134 held-out trials. Support is 486 negative, 162 neutral and 486 positive. Balanced accuracy averages the three recalls, so an always-negative classifier gets 33.33% balanced accuracy despite 42.86% accuracy.
+Six consecutive groups of nine participants each serve once as the test group. Fixed SVMs use the remaining 45 people. Models that select settings use the next nine for validation. The selected SVM and ridge refit on 45. The compact and token networks restore their best checkpoints trained on 36. The 125-token network uses 25 frames, exactly as in the diagnostic. The remaining full-cohort models use all 30 frames. The network preprocessing, training budget and training set sizes therefore differ from the fixed SVMs. Pool confusion counts over all 1,134 held-out trials. Support is 486 negative, 162 neutral and 486 positive. Balanced accuracy averages the three recalls, so an always-negative classifier gets 33.33% balanced accuracy despite 42.86% accuracy.
 
 | Model | Accuracy | Balanced accuracy | Macro-F1 |
 | --- | ---: | ---: | ---: |
@@ -41,13 +43,16 @@ Six consecutive groups of nine participants each serve once as the test group. F
 | Moments and temporal segments + RBF | **47.35%** | 40.53% | 40.92% |
 | Validation-selected RBF | 42.68% | 37.72% | 37.65% |
 | [Compact band Transformer](../results/compact.json) | 39.07% | 39.57% | 37.29% |
+| [125-token Transformer](../results/token_cv.json) | 33.25% | 38.48% | 32.93% |
 | [Multiscale kernel ridge](../results/kernel.json) | 44.53% | 42.46% | 41.56% |
 
 The two z-score RBF models differ only in normalization. The trial version uses one mean and scale over the trial. The session version estimates a mean and scale for each electrode and band across an individual's entire unlabeled session, including held-out participants separately. This is **offline, transductive calibration**. It cannot deliver first-trial predictions without calibration data. Both RBFs then average time, standardize features from training people only and use balanced weights, C=3 and the largest one-vs-rest decision score. For the session RBF, neutral recall is only 49/162 (30.25%). The best entry in a model comparison is exploratory. The lower validation-selected result is retained to show selection uncertainty.
 
-### Participant-level uncertainty
+### How consistent is the calibration gain?
 
 [Uncertainty report](../results/uncertainty.json) — pooled trials from one person are not independent, so `uncertainty.py` reruns the same six folds for three fixed decoders, keeps one confusion matrix per participant, and cluster-bootstraps the 54 participants 10,000 times (seed 42). Pooled values reproduce the benchmark table exactly. Session calibration balanced accuracy is 43.28% with a 95% interval of 39.64–46.98%; per-trial calibration is 38.89% (36.01–41.91%) and the inductive logistic model 38.82% (35.94–41.70%). The paired session-minus-trial difference is +4.39 points (0.07–8.92), so calibration helps on these shared clips but the margin over per-trial scaling is not precise. Median per-participant balanced accuracy for session calibration is 40.74% (IQR 33.33–50.93%), and 70.4% of participants sit above the 33.33% chance level. The bootstrap is conditional on the fitted fold models and shared clips and does not refit, so it understates total uncertainty.
+
+![Individual calibration effects](participants.svg)
 
 ### Two controls
 
@@ -62,11 +67,12 @@ Use Python 3.12, NumPy 1.26.4, SciPy 1.17.1, scikit-learn 1.10.0, TensorFlow CPU
 python -m pip install -r requirements.txt -r requirements-benchmark.txt
 python download_emo.py
 python benchmark.py
-python uncertainty.py
 python kernels.py
 python compact.py
 python controls.py
-for mode in legacy pool positions calibrated; do
+python uncertainty.py
+python token_cv.py
+for mode in legacy pool positions calibrated token_trial token_session; do
   python diagnose.py "$mode"
 done
 python plot_results.py

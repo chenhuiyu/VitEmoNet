@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 415">
+<rect width="1160" height="415" rx="18" fill="#f6f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#132843">
+<text x="44" y="46" font-size="17" font-weight="bold" fill="#6049a9">RBF SVM   /   PAIRED COMPARISON</text>
+<text x="43" y="89" font-size="30" font-weight="bold">Session calibration helps 28 of 54 participants</text>
+<text x="44" y="123" font-size="18">Change in balanced accuracy vs. trial scaling, in percentage points · one bar per participant</text>
+<path d="M44 255H1116" stroke="#91a8c5"/>
+<rect x="48.0" y="255.00" width="15" height="94.09" rx="2" fill="#c55a35"><title>-33.33 pp</title></rect>
+<rect x="67.8" y="255.00" width="15" height="52.27" rx="2" fill="#c55a35"><title>-18.52 pp</title></rect>
+<rect x="87.6" y="255.00" width="15" height="52.27" rx="2" fill="#c55a35"><title>-18.52 pp</title></rect>
+<rect x="107.4" y="255.00" width="15" height="52.27" rx="2" fill="#c55a35"><title>-18.52 pp</title></rect>
+<rect x="127.2" y="255.00" width="15" height="52.27" rx="2" fill="#c55a35"><title>-18.52 pp</title></rect>
+<rect x="147.0" y="255.00" width="15" height="41.82" rx="2" fill="#c55a35"><title>-14.81 pp</title></rect>
+<rect x="166.8" y="255.00" width="15" height="31.36" rx="2" fill="#c55a35"><title>-11.11 pp</title></rect>
+<rect x="186.6" y="255.00" width="15" height="31.36" rx="2" fill="#c55a35"><title>-11.11 pp</title></rect>
+<rect x="206.4" y="255.00" width="15" height="31.36" rx="2" fill="#c55a35"><title>-11.11 pp</title></rect>
+<rect x="226.2" y="255.00" width="15" height="31.36" rx="2" fill="#c55a35"><title>-11.11 pp</title></rect>
+<rect x="246.0" y="255.00" width="15" height="20.91" rx="2" fill="#c55a35"><title>-7.41 pp</title></rect>
+<rect x="265.8" y="255.00" width="15" height="20.91" rx="2" fill="#c55a35"><title>-7.41 pp</title></rect>
+<rect x="285.6" y="255.00" width="15" height="20.91" rx="2" fill="#c55a35"><title>-7.41 pp</title></rect>
+<rect x="305.4" y="255.00" width="15" height="20.91" rx="2" fill="#c55a35"><title>-7.41 pp</title></rect>
+<rect x="325.2" y="255.00" width="15" height="20.91" rx="2" fill="#c55a35"><title>-7.41 pp</title></rect>
+<rect x="345.0" y="255.00" width="15" height="20.91" rx="2" fill="#c55a35"><title>-7.41 pp</title></rect>
+<rect x="364.8" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="384.6" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="404.4" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="424.2" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="444.0" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="463.8" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="483.6" y="255.00" width="15" height="10.45" rx="2" fill="#c55a35"><title>-3.70 pp</title></rect>
+<rect x="503.4" y="255.00" width="15" height="2.00" rx="2" fill="#91a8c5"><title>+0.00 pp</title></rect>
+<rect x="523.2" y="255.00" width="15" height="2.00" rx="2" fill="#91a8c5"><title>+0.00 pp</title></rect>
+<rect x="543.0" y="255.00" width="15" height="2.00" rx="2" fill="#91a8c5"><title>+0.00 pp</title></rect>
+<rect x="562.8" y="244.55" width="15" height="10.45" rx="2" fill="#6049a9"><title>+3.70 pp</title></rect>
+<rect x="582.6" y="244.55" width="15" height="10.45" rx="2" fill="#6049a9"><title>+3.70 pp</title></rect>
+<rect x="602.4" y="244.55" width="15" height="10.45" rx="2" fill="#6049a9"><title>+3.70 pp</title></rect>
+<rect x="622.2" y="244.55" width="15" height="10.45" rx="2" fill="#6049a9"><title>+3.70 pp</title></rect>
+<rect x="642.0" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="661.8" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="681.6" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="701.4" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="721.2" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="741.0" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="760.8" y="234.09" width="15" height="20.91" rx="2" fill="#6049a9"><title>+7.41 pp</title></rect>
+<rect x="780.6" y="223.64" width="15" height="31.36" rx="2" fill="#6049a9"><title>+11.11 pp</title></rect>
+<rect x="800.4" y="223.64" width="15" height="31.36" rx="2" fill="#6049a9"><title>+11.11 pp</title></rect>
+<rect x="820.2" y="223.64" width="15" height="31.36" rx="2" fill="#6049a9"><title>+11.11 pp</title></rect>
+<rect x="840.0" y="223.64" width="15" height="31.36" rx="2" fill="#6049a9"><title>+11.11 pp</title></rect>
+<rect x="859.8" y="213.18" width="15" height="41.82" rx="2" fill="#6049a9"><title>+14.81 pp</title></rect>
+<rect x="879.6" y="202.73" width="15" height="52.27" rx="2" fill="#6049a9"><title>+18.52 pp</title></rect>
+<rect x="899.4" y="202.73" width="15" height="52.27" rx="2" fill="#6049a9"><title>+18.52 pp</title></rect>
+<rect x="919.2" y="202.73" width="15" height="52.27" rx="2" fill="#6049a9"><title>+18.52 pp</title></rect>
+<rect x="939.0" y="192.27" width="15" height="62.73" rx="2" fill="#6049a9"><title>+22.22 pp</title></rect>
+<rect x="958.8" y="181.82" width="15" height="73.18" rx="2" fill="#6049a9"><title>+25.93 pp</title></rect>
+<rect x="978.6" y="181.82" width="15" height="73.18" rx="2" fill="#6049a9"><title>+25.93 pp</title></rect>
+<rect x="998.4" y="171.36" width="15" height="83.64" rx="2" fill="#6049a9"><title>+29.63 pp</title></rect>
+<rect x="1018.2" y="150.45" width="15" height="104.55" rx="2" fill="#6049a9"><title>+37.04 pp</title></rect>
+<rect x="1038.0" y="150.45" width="15" height="104.55" rx="2" fill="#6049a9"><title>+37.04 pp</title></rect>
+<rect x="1057.8" y="150.45" width="15" height="104.55" rx="2" fill="#6049a9"><title>+37.04 pp</title></rect>
+<rect x="1077.6" y="150.45" width="15" height="104.55" rx="2" fill="#6049a9"><title>+37.04 pp</title></rect>
+<rect x="1097.4" y="140.00" width="15" height="115.00" rx="2" fill="#6049a9"><title>+40.74 pp</title></rect>
+<text x="44" y="395" font-size="18" text-anchor="start">23 lower · -33.3 pp minimum</text>
+<text x="580" y="395" font-size="18" text-anchor="middle">3 unchanged</text>
+<text x="1116" y="395" font-size="18" text-anchor="end">28 higher · +40.7 pp maximum</text>
+</g></svg>

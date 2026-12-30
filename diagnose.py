@@ -21,25 +21,30 @@ def diagnostic(mode, seed):
     keras.backend.clear_session()
     keras.utils.set_random_seed(seed)
     x, y = load_video()
-    if mode == "calibrated":
+    if mode in ("calibrated", "token_session"):
         x = standardize(x, (1, 3))
     else:
         x = standardize(x, (2, 3, 4))
     x = x[:18, :, :, :25].reshape(-1, 5, 25, 64)
     y = y[:18].ravel()
     tr, va, te = slice(0, 252), slice(252, 315), slice(315, None)
-    model = build_transformer(
-        x.shape[1:],
-        256,
-        4,
-        4,
-        4,
-        [128],
-        dropout=0.25,
-        mlp_dropout=0.4,
-        positions=mode in ("positions", "calibrated"),
-        legacy_pooling=mode == "legacy",
-    )
+    if mode.startswith("token_"):
+        from token_transformer import build_transformer as build_token
+
+        model = build_token(x.shape[1:])
+    else:
+        model = build_transformer(
+            x.shape[1:],
+            256,
+            4,
+            4,
+            4,
+            [128],
+            dropout=0.25,
+            mlp_dropout=0.4,
+            positions=mode in ("positions", "calibrated"),
+            legacy_pooling=mode == "legacy",
+        )
     model.compile(
         optimizer=keras.optimizers.Adam(1e-3),
         loss="sparse_categorical_crossentropy",
@@ -84,6 +89,16 @@ def diagnostic(mode, seed):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("mode", choices=["legacy", "pool", "positions", "calibrated"])
+    cli.add_argument(
+        "mode",
+        choices=[
+            "legacy",
+            "pool",
+            "positions",
+            "calibrated",
+            "token_trial",
+            "token_session",
+        ],
+    )
     cli.add_argument("--seed", type=int, default=42)
     diagnostic(**vars(cli.parse_args()))

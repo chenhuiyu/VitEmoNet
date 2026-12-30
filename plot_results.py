@@ -118,10 +118,11 @@ ROWS = [
     ("Majority class", "benchmark", "majority"),
     ("Trial z-score · SVM", "benchmark", "trial_z"),
     ("Band Transformer", "compact", "compact"),
+    ("125-token ViT", "token_cv", "token_session"),
     ("Kernel ridge", "kernel", "kernel"),
     ("Session z-score · SVM", "benchmark", "session_z"),
 ]
-HIGHLIGHT = 4
+HIGHLIGHT = 5
 NOTE = "Balanced accuracy gives each class equal weight. Session calibration uses all unlabeled trials from the same person."
 
 
@@ -131,12 +132,14 @@ def ablation():
         ("pool", "Corrected pooling"),
         ("positions", "+ positions"),
         ("calibrated", "+ session scale"),
+        ("token_trial", "Tokens · trial scale"),
+        ("token_session", "Tokens · session"),
     ]
     colors = ["#534498", "#d08636", "#14877a"]
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="420" viewBox="0 0 1160 420" font-family="DejaVu Sans, sans-serif" role="img">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="516" viewBox="0 0 1160 516" font-family="DejaVu Sans, sans-serif" role="img">',
         "<title>Prediction counts from the 63-trial diagnostic split</title>",
-        '<rect width="1160" height="420" rx="18" fill="#121d33"/>',
+        '<rect width="1160" height="516" rx="18" fill="#121d33"/>',
     ]
 
     def text(x, y, value, size=18, color="#f5f7ff", weight=400, align="start"):
@@ -179,7 +182,7 @@ def ablation():
             )
     text(
         35,
-        389,
+        485,
         "Held-out participants 16–18    /    Video DE    /    One seed    /    Counts follow the legend order",
         17,
         "#bccce2",
@@ -187,6 +190,39 @@ def ablation():
     (ROOT / "docs" / "ablation.svg").write_text("\n".join(parts) + "\n</svg>\n")
 
 
+def participants():
+    models = json.loads((ROOT / "results/uncertainty.json").read_text())["models"]
+
+    def balanced(cm):
+        return sum(row[i] / sum(row) for i, row in enumerate(cm)) * 100 / 3
+
+    trial, session = (models[k]["participant_confusions"] for k in ("trial_z", "session_z"))
+    delta = sorted(round(balanced(b) - balanced(a), 6) for a, b in zip(trial, session))
+    scale = 115 / max(abs(v) for v in delta)
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 415">',
+        '<rect width="1160" height="415" rx="18" fill="#f6f8fc"/>',
+        '<g font-family="DejaVu Sans, sans-serif" fill="#132843">',
+        '<text x="44" y="46" font-size="17" font-weight="bold" fill="#6049a9">RBF SVM   /   PAIRED COMPARISON</text>',
+        '<text x="43" y="89" font-size="30" font-weight="bold">Session calibration helps 28 of 54 participants</text>',
+        '<text x="44" y="123" font-size="18">Change in balanced accuracy vs. trial scaling, in percentage points · one bar per participant</text>',
+        '<path d="M44 255H1116" stroke="#91a8c5"/>',
+    ]
+    for i, v in enumerate(delta):
+        color = "#6049a9" if v > 0 else "#c55a35" if v < 0 else "#91a8c5"
+        parts.append(
+            f'<rect x="{48 + i * 19.8:.1f}" y="{255 - max(0, v * scale):.2f}" '
+            f'width="15" height="{max(2, abs(v * scale)):.2f}" rx="2" fill="{color}">'
+            f'<title>{v:+.2f} pp</title></rect>'
+        )
+    for x, anchor, label in [(44, "start", f"23 lower · {delta[0]:.1f} pp minimum"),
+                             (580, "middle", "3 unchanged"),
+                             (1116, "end", f"28 higher · {delta[-1]:+.1f} pp maximum")]:
+        parts.append(f'<text x="{x}" y="395" font-size="18" text-anchor="{anchor}">{label}</text>')
+    (ROOT / "docs/participants.svg").write_text("\n".join(parts) + "\n</g></svg>\n")
+
+
 if __name__ == "__main__":
     draw()
     ablation()
+    participants()

@@ -97,3 +97,18 @@ def test_legacy_vs_corrected_pooling():
     for legacy, width in [(True, 5), (False, 128)]:
         model = build_transformer(SHAPE, 8, 2, 4, 1, [128], legacy_pooling=legacy)
         assert model.layers[-1].input.shape[-1] == width
+
+
+def test_token_electrode_projection_round_trip(tmp_path):
+    from tensorflow import keras
+
+    from token_transformer import build_transformer
+
+    net = build_transformer(SHAPE)
+    assert net.layers[1].output.shape == (None, 125, 128)
+    x = np.random.default_rng(7).normal(size=(2, *SHAPE)).astype(np.float32)
+    net.save(tmp_path / "tokens.keras")
+    reloaded = keras.models.load_model(tmp_path / "tokens.keras", compile=False)
+    np.testing.assert_allclose(
+        reloaded(x, training=False), net(x, training=False), atol=1e-5
+    )

@@ -8,9 +8,17 @@
 
 ## What worked
 
-Across **1,134 real video trials**, class-balanced RBF classification on session-calibrated features achieved **47.00% accuracy, 43.28% balanced accuracy and 43.17% macro-F1**. The compact Transformer reached 39.57% balanced accuracy. Holding out both viewers and film clips reduced the SVM's balanced accuracy to 40.26%. Session calibration requires all available unlabeled trials for each person. These results are specific to the public video data.
+Across **1,134 real video trials**, class-balanced RBF classification on session-calibrated features achieved **47.00% accuracy, 43.28% balanced accuracy and 43.17% macro-F1**. Balanced accuracy reached 39.57% for the compact Transformer and 38.48% for the 125-token model. The latter predicted neutral 510 times across just 162 true neutral trials. Holding out both viewers and film clips reduced the SVM's balanced accuracy to 40.26%. Session calibration requires all available unlabeled trials for each person. These results are specific to the public video data.
 
-The historical classifier compressed 128 features to five band scores. On a small, separate diagnostic split, 59 of 63 predictions landed in one class. Correcting pooling alone left balanced accuracy below chance. [Compare the four runs](docs/experiments.md) before attributing this failure to a single bug.
+The historical classifier compressed 128 features to five band scores. On a small, separate diagnostic split, 59 of 63 predictions landed in one class. Correcting pooling alone left balanced accuracy below chance. [Compare the six runs](docs/experiments.md) before attributing this failure to a single bug.
+
+![Class collapse across six diagnostic runs](docs/ablation.svg)
+
+### Who benefits from calibration?
+
+Across the same participants, 28 improved, 23 declined and three stayed level. The paired gain averaged **4.39 percentage points** (95% participant bootstrap interval +0.07 to +8.92).
+
+![Individual changes in balanced accuracy](docs/participants.svg)
 
 ### Reproduce the public benchmark
 
@@ -20,7 +28,7 @@ python download_emo.py
 python benchmark.py
 ```
 
-This downloads the 54 video DE files from OpenNeuro and verifies their hashes. The [full protocol](docs/experiments.md#reproduce) includes the Transformer, ridge decoder, unseen-clip control, 199 label permutations and the four small-cohort diagnostic runs.
+This downloads the 54 video DE files from OpenNeuro and verifies their hashes. The [full protocol](docs/experiments.md#reproduce) includes the Transformer, ridge decoder, unseen-clip control, 199 label permutations and the six small-cohort diagnostic runs.
 
 ## Quick start
 
@@ -69,7 +77,10 @@ Use a fresh conversion directory. This fits per-electrode, per-band statistics s
 ```bash
 python data_1d.py /path/to/ExtractedFeatures --normalization session --output data/calibrated
 python seed_baseline.py data/calibrated --output save/calibrated.json
+python train.py --data-dir data/calibrated --encoder token --output save/token-seed
 ```
+
+The optional `--encoder token` variant projects each band and time pair to a 128-dimensional token. It uses a 128-wide feed-forward layer and pools tokens only. [Compare its real-data diagnostic](docs/experiments.md#controlled-diagnostic) with the original encoder. To reload a token checkpoint outside the CLI, import `token_transformer` first.
 
 ### Already have NumPy features?
 

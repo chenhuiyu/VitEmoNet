@@ -18,7 +18,11 @@
 - 同时留出新受试者和新视频，平衡准确率降到 40.26%。紧凑版 Transformer 在跨人六折中得到 39.57% 平衡准确率。
 - 在独立的小规模诊断中，旧版池化把 128 维压成 5 维，63 次预测里 59 次判为负性。只修池化并没有解决问题。加入位置编码并改用会话校准后，平衡准确率从旧版 29.63% 提升到 38.27%，但仍漏掉全部正性样本。具体原因不能从单次实验外推到当年的 SEED 训练。
 
-![四组消融实验的预测类别分布](docs/ablation.svg)
+另一个 125-token 编码器在同一个三人测试集上，配合会话校准后获得 49.38% 平衡准确率。小样本的单次结果波动大，扩大到 54 人六折后，平衡准确率为 **38.48%**，准确率为 33.25%。校准对 SVM 的提升也因人而异，54 人中有 28 人改善、23 人下降、3 人不变。
+
+![六组消融实验的预测类别分布](docs/ablation.svg)
+
+![每名参与者在会话校准前后的平衡准确率变化](docs/participants.svg)
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-benchmark.txt
@@ -26,7 +30,7 @@ python download_emo.py
 python benchmark.py
 ```
 
-如有已获授权的 SEED 数据，可使用 `python data_1d.py /path/to/ExtractedFeatures --normalization session --output data/calibrated` 转换，再用 `python seed_baseline.py data/calibrated` 检查窗口级和试验级指标。
+如有已获授权的 SEED 数据，可使用 `python data_1d.py /path/to/ExtractedFeatures --normalization session --output data/calibrated` 转换，再用 `python seed_baseline.py data/calibrated` 检查窗口级和试验级指标。用 `python train.py --encoder token --data-dir data/calibrated --output save/token-seed` 训练 125-token 模型。
 
 ## 快速体验
 

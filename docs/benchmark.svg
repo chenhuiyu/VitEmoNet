@@ -9,26 +9,30 @@
 <rect x="34" y="108" width="1092" height="1" rx="0" fill="#ced8e5" opacity="1"/>
 <text x="36" y="149" fill="#132843" font-weight="700" text-anchor="start" font-size="20">Balanced Accuracy  /  %</text>
 <text x="738" y="149" fill="#132843" font-weight="700" text-anchor="start" font-size="20">Predictions by true class</text>
-<text x="36" y="215.4" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Majority class</text>
-<rect x="298" y="200.4" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
-<rect x="298" y="200.4" width="91.67" height="18" rx="5" fill="#91a8c5" opacity="1"/>
-<text x="655" y="215.4" fill="#132843" font-weight="700" text-anchor="end" font-size="18">33.33%</text>
-<text x="36" y="268.2" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Trial z-score · SVM</text>
-<rect x="298" y="253.2" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
-<rect x="298" y="253.2" width="106.94" height="18" rx="5" fill="#91a8c5" opacity="1"/>
-<text x="655" y="268.2" fill="#132843" font-weight="700" text-anchor="end" font-size="18">38.89%</text>
-<text x="36" y="321.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Band Transformer</text>
-<rect x="298" y="306.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
-<rect x="298" y="306.0" width="108.83" height="18" rx="5" fill="#91a8c5" opacity="1"/>
-<text x="655" y="321.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">39.57%</text>
-<text x="36" y="373.79999999999995" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Kernel ridge</text>
-<rect x="298" y="358.79999999999995" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
-<rect x="298" y="358.79999999999995" width="116.75" height="18" rx="5" fill="#91a8c5" opacity="1"/>
-<text x="655" y="373.79999999999995" fill="#132843" font-weight="700" text-anchor="end" font-size="18">42.46%</text>
-<text x="36" y="426.6" fill="#132843" font-weight="700" text-anchor="start" font-size="17">Session z-score · SVM</text>
-<rect x="298" y="411.6" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
-<rect x="298" y="411.6" width="119.02" height="18" rx="5" fill="#6049a9" opacity="1"/>
-<text x="655" y="426.6" fill="#6049a9" font-weight="700" text-anchor="end" font-size="18">43.28%</text>
+<text x="36" y="211.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Majority class</text>
+<rect x="298" y="196.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="196.0" width="91.67" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="211.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">33.33%</text>
+<text x="36" y="255.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Trial z-score · SVM</text>
+<rect x="298" y="240.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="240.0" width="106.94" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="255.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">38.89%</text>
+<text x="36" y="299.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Band Transformer</text>
+<rect x="298" y="284.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="284.0" width="108.83" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="299.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">39.57%</text>
+<text x="36" y="343.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">125-token ViT</text>
+<rect x="298" y="328.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="328.0" width="105.81" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="343.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">38.48%</text>
+<text x="36" y="387.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Kernel ridge</text>
+<rect x="298" y="372.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="372.0" width="116.75" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="387.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">42.46%</text>
+<text x="36" y="431.0" fill="#132843" font-weight="700" text-anchor="start" font-size="17">Session z-score · SVM</text>
+<rect x="298" y="416.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="416.0" width="119.02" height="18" rx="5" fill="#6049a9" opacity="1"/>
+<text x="655" y="431.0" fill="#6049a9" font-weight="700" text-anchor="end" font-size="18">43.28%</text>
 <rect x="695" y="139" width="1" height="305" rx="0" fill="#d5deeb" opacity="1"/>
 <text x="810" y="246.5" fill="#465e79" font-weight="500" text-anchor="end" font-size="15">Negative</text>
 <text x="870.0" y="189" fill="#465e79" font-weight="500" text-anchor="middle" font-size="15">Negative</text>

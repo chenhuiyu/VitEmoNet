@@ -8,7 +8,7 @@ from emotion_data import decode
 
 
 def test_reports_are_pooled_not_fold_averages():
-    for name in ["benchmark", "controls", "kernel", "compact", "new_clips"]:
+    for name in ["benchmark", "controls", "kernel", "compact", "new_clips", "token_cv"]:
         data = json.loads(Path(f"results/{name}.json").read_text())
         ids = [s for fold in data["folds"] for s in fold["test_subjects"]]
         assert sorted(ids) == list(range(1, 55))
@@ -41,6 +41,8 @@ def test_reported_shape_collapse():
         ("pool", 128),
         ("positions", 128),
         ("calibrated", 128),
+        ("token_trial", 128),
+        ("token_session", 128),
     ]:
         data = json.loads(Path(f"results/{name}-42.json").read_text())
         assert data["head_width"] == width
