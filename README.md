@@ -1,10 +1,26 @@
 # VitEmoNet
 
-**How well does an EEG classifier transfer to a new person?** VitEmoNet predicts negative, neutral and positive stimulus labels from SEED differential entropy (DE) features. Its default experiment holds out two entire participants, one for validation and one for testing.
+**Can EEG valence predictions transfer to someone new?** This repository pairs a SEED Transformer with a reproducible public-data investigation of class collapse on [EmoEEG-MC](https://openneuro.org/datasets/ds005540/versions/1.0.7).
 
-[中文说明](README.zh-CN.md) · [Quick start](#quick-start) · [Subject-level experiment](#subject-level-experiment) · [Model](transformer.py) · [Tests](tests/test_pipeline.py)
+[中文说明](README.zh-CN.md) · [Diagnostics and experiments](docs/experiments.md) · [Fold reports](results/) · [Quick start](#quick-start) · [SEED training](#subject-level-experiment)
 
-![A 5-band, 25-frame, 62-electrode window receives band and time embeddings, passes through four Transformer blocks and yields three class probabilities.](docs/model.svg)
+![On 54 participants, session-calibrated SVM scores 43.28% balanced accuracy.](docs/benchmark.svg)
+
+## What worked
+
+Across **1,134 real video trials**, class-balanced RBF classification on session-calibrated features achieved **47.00% accuracy, 43.28% balanced accuracy and 43.17% macro-F1**. The compact Transformer reached 39.57% balanced accuracy. Holding out both viewers and film clips reduced the SVM's balanced accuracy to 40.26%. Session calibration requires all available unlabeled trials for each person. These results are specific to the public video data.
+
+The historical classifier compressed 128 features to five band scores. On a small, separate diagnostic split, 59 of 63 predictions landed in one class. Correcting pooling alone left balanced accuracy below chance. [Compare the four runs](docs/experiments.md) before attributing this failure to a single bug.
+
+### Reproduce the public benchmark
+
+```bash
+python -m pip install -r requirements.txt -r requirements-benchmark.txt
+python download_emo.py
+python benchmark.py
+```
+
+This downloads the 54 video DE files from OpenNeuro and verifies their hashes. The [full protocol](docs/experiments.md#reproduce) includes the Transformer, ridge decoder, unseen-clip control, 199 label permutations and the four small-cohort diagnostic runs.
 
 ## Quick start
 
@@ -20,6 +36,10 @@ python inference.py save/demo/best.keras save/demo/synthetic/test_data.npy \
 The CSV preserves input order and contains `window`, `class_id`, `emotion`, `p_negative`, `p_neutral` and `p_positive`. The demo scores have no benchmark meaning. Use a new output path for each run.
 
 ## Subject-level experiment
+
+![SEED encoder for 5 bands, 25 frames and 62 electrodes.](docs/model.svg)
+
+The following path uses the [licensed SEED dataset](https://bcmi.sjtu.edu.cn/home/seed/downloads.html). The public benchmark above uses 64-channel EmoEEG-MC features. No SEED score is inferred from it.
 
 Start with your authorized copy of SEED’s `ExtractedFeatures` directory. It should contain `label.mat` and session files named `<subject>_<session>.mat`. Each session needs `de_LDS1` through `de_LDS15` with shape `(62, time, 5)`.
 
@@ -41,6 +61,15 @@ python inference.py save/subject-09/best.keras input_data_1d/test_data.npy \
 | [Evaluate](report.py) | Load the test split after selecting the checkpoint. Report window-level accuracy, macro-F1, Cohen’s κ and per-class metrics. |
 
 A single held-out person is one split. To estimate variability across people, rotate the test participant, choose a distinct validation participant and report the distribution of results. No SEED benchmark score is claimed here.
+
+### Compare with a calibrated SEED baseline
+
+Use a fresh conversion directory. This fits per-electrode, per-band statistics separately inside each unlabeled session. The baseline selects C with validation macro-F1, then reports window and trial scores using the saved trial IDs.
+
+```bash
+python data_1d.py /path/to/ExtractedFeatures --normalization session --output data/calibrated
+python seed_baseline.py data/calibrated --output save/calibrated.json
+```
 
 ### Already have NumPy features?
 

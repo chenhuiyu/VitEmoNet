@@ -13,20 +13,28 @@ SPLITS = ("train", "val", "test")
 NAMES = ["negative", "neutral", "positive"]
 
 
-def windows(trial):
-    """Z-score one offline trial, then drop only its incomplete final window."""
+def windows(trial, calibration=None):
+    """Z-score using the trial or its unlabeled session, then drop only its incomplete final window."""
     bands, width, channels = SHAPE
     x = np.asarray(trial, dtype=np.float32)
     if x.ndim != 3 or x.shape[::2] != (channels, bands) or x.shape[1] < width:
         raise ValueError(f"Expected (62, time >= 25, 5), got {x.shape}")
     if not np.isfinite(x).all() or x.std() == 0:
         raise ValueError("Invalid or constant DE trial")
-    x = (x - x.mean()) / x.std()
+    mean, scale = (x.mean(), x.std()) if calibration is None else calibration
+    x = (x - mean) / scale
     frames = x.transpose(1, 2, 0)[: x.shape[1] // width * width]
     return frames.reshape(-1, width, bands, channels).transpose(0, 2, 1, 3)
 
 
-def prepare(source, output, val_subject=10, test_subject=9):
+def session_stats(session):
+    """Fit a separate per-band/electrode scale within one unlabeled session."""
+    trials = [session[f"de_LDS{i}"] for i in range(1, 16)]
+    x = np.concatenate(trials, axis=1).astype(np.float32)
+    return x.mean(1, keepdims=True), np.maximum(x.std(1, keepdims=True), 1e-6)
+
+
+def prepare(source, output, val_subject=10, test_subject=9, normalization="trial"):
     if val_subject == test_subject:
         raise ValueError("Validation and test subjects must differ")
     labels = loadmat(source / "label.mat")["label"].ravel()
@@ -46,19 +54,23 @@ def prepare(source, output, val_subject=10, test_subject=9):
     output.mkdir(parents=True, exist_ok=False)
     manifest = {}
     for split, files in groups.items():
-        xs, ys = [], []
-        for subject, path in files:
+        xs, ys, trial_ids = [], [], []
+        for session_id, (_, path) in enumerate(files):
             session = loadmat(path)
+            calibration = session_stats(session) if normalization == "session" else None
             for index, label in enumerate(labels, 1):
                 key = f"de_LDS{index}"
                 if key not in session:
                     raise ValueError(f"{path} lacks {key}")
-                batch = windows(session[key])
+                batch = windows(session[key], calibration)
+                trial_ids.extend([session_id * 15 + index] * len(batch))
                 xs.append(batch)
                 ys.extend([int(label) + 1] * len(batch))
         np.save(output / f"{split}_data.npy", np.concatenate(xs))
         np.save(output / f"{split}_label.npy", np.asarray(ys, dtype=np.int32))
+        np.save(output / f"{split}_trial.npy", np.asarray(trial_ids, dtype=np.int32))
         manifest[split] = {
+            "normalization": normalization,
             "subjects": sorted({s for s, _ in files}),
             "sessions": [p.name for _, p in files],
             "windows": len(ys),
@@ -98,4 +110,5 @@ if __name__ == "__main__":
     cli.add_argument("--output", type=Path, default=Path("input_data_1d"))
     cli.add_argument("--val-subject", type=int, default=10)
     cli.add_argument("--test-subject", type=int, default=9)
+    cli.add_argument("--normalization", choices=["trial", "session"], default="trial")
     print(prepare(**vars(cli.parse_args())))

@@ -57,17 +57,20 @@ def build_transformer(
     mlp_units,
     dropout=0,
     mlp_dropout=0,
+    positions=True,
+    legacy_pooling=False,
 ):
     inputs = keras.Input(shape=input_shape)
-    x = BandTimeEmbedding()(inputs)
+    x = BandTimeEmbedding()(inputs) if positions else inputs
+    pooling = "channels_first" if legacy_pooling else "channels_last"
     for _ in range(num_transformer_blocks):
         x = transformer_encoder(x, head_size, num_heads, ff_dim, dropout)
 
-    x = TimeDistributed(GlobalAveragePooling1D(data_format="channels_last"))(x)
+    x = TimeDistributed(GlobalAveragePooling1D(data_format=pooling))(x)
     for dim in mlp_units:
         x = TimeDistributed(Dense(dim, activation="relu"))(x)
         x = TimeDistributed(Dropout(mlp_dropout))(x)
 
-    x = GlobalAveragePooling1D(data_format="channels_last")(x)
+    x = GlobalAveragePooling1D(data_format=pooling)(x)
     outputs = Dense(n_classes, activation="softmax")(x)
     return keras.Model(inputs, outputs)

@@ -6,6 +6,28 @@
 
 ![五个频带、25 帧和 62 个电极的脑电特征经过位置编码和四层 Transformer 后输出三类概率](docs/model.svg)
 
+## 真实脑电实验
+
+[完整实验与消融](docs/experiments.md) · [逐折数据](results/) · [公开数据来源](https://openneuro.org/datasets/ds005540/versions/1.0.7)
+
+![54 名受试者的跨人情绪分类结果](docs/benchmark.svg)
+
+公开对照使用 EmoEEG-MC 的 54 名完整记录参与者和 1,134 次视频试验。按人划分六折，负性、中性、正性的样本数为 486、162、486。总猜负性也能得到 42.86% 的准确率，因此主指标采用三类召回率的平均值，即平衡准确率。
+
+- 在相同的 RBF SVM 下，逐试验标准化得到 38.89% 平衡准确率。改为在每个人的无标签会话内按电极和频带校准后，得到 **43.28% 平衡准确率、47.00% 准确率、43.17% 宏平均 F1**。这需要整场数据，适用于离线分析。
+- 同时留出新受试者和新视频，平衡准确率降到 40.26%。紧凑版 Transformer 在跨人六折中得到 39.57% 平衡准确率。
+- 在独立的小规模诊断中，旧版池化把 128 维压成 5 维，63 次预测里 59 次判为负性。只修池化并没有解决问题。加入位置编码并改用会话校准后，平衡准确率从旧版 29.63% 提升到 38.27%，但仍漏掉全部正性样本。具体原因不能从单次实验外推到当年的 SEED 训练。
+
+![四组消融实验的预测类别分布](docs/ablation.svg)
+
+```bash
+python -m pip install -r requirements.txt -r requirements-benchmark.txt
+python download_emo.py
+python benchmark.py
+```
+
+如有已获授权的 SEED 数据，可使用 `python data_1d.py /path/to/ExtractedFeatures --normalization session --output data/calibrated` 转换，再用 `python seed_baseline.py data/calibrated` 检查窗口级和试验级指标。
+
 ## 快速体验
 
 在 Python 3.12 虚拟环境中运行。示例用合成数据训练一轮完整模型，选取检查点，重新加载，最后导出预测。无需 SEED 数据。

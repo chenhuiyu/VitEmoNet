@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="420" viewBox="0 0 1160 420" font-family="DejaVu Sans, sans-serif" role="img">
+<title>Prediction counts from the 63-trial diagnostic split</title>
+<rect width="1160" height="420" rx="18" fill="#121d33"/>
+<text x="34" y="42" font-weight="700" font-size="16" fill="#b4a8ff" text-anchor="start">CLASS COLLAPSE    /    DIAGNOSTIC SPLIT</text>
+<text x="34" y="86" font-weight="700" font-size="32" fill="#f5f7ff" text-anchor="start">Where did the 63 predictions go?</text>
+<rect x="690" y="65" width="17" height="17" rx="4" fill="#534498"/>
+<text x="715" y="80" font-weight="400" font-size="16" fill="#f5f7ff" text-anchor="start">Negative</text>
+<rect x="835" y="65" width="17" height="17" rx="4" fill="#d08636"/>
+<text x="860" y="80" font-weight="400" font-size="16" fill="#f5f7ff" text-anchor="start">Neutral</text>
+<rect x="980" y="65" width="17" height="17" rx="4" fill="#14877a"/>
+<text x="1005" y="80" font-weight="400" font-size="16" fill="#f5f7ff" text-anchor="start">Positive</text>
+<text x="35" y="142" font-weight="400" font-size="17" fill="#e4e8f8" text-anchor="start">True labels</text>
+<rect x="255" y="121" width="270" height="28" fill="#534498"/>
+<text x="960" y="142" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">27</text>
+<rect x="525" y="121" width="90" height="28" fill="#d08636"/>
+<text x="1028" y="142" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">9</text>
+<rect x="615" y="121" width="270" height="28" fill="#14877a"/>
+<text x="1096" y="142" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">27</text>
+<text x="35" y="190" font-weight="700" font-size="17" fill="#e4e8f8" text-anchor="start">Original pooling</text>
+<rect x="255" y="169" width="590" height="28" fill="#534498"/>
+<text x="960" y="190" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">59</text>
+<rect x="845" y="169" width="30" height="28" fill="#d08636"/>
+<text x="1028" y="190" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">3</text>
+<rect x="875" y="169" width="10" height="28" fill="#14877a"/>
+<text x="1096" y="190" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">1</text>
+<text x="35" y="238" font-weight="400" font-size="17" fill="#e4e8f8" text-anchor="start">Corrected pooling</text>
+<rect x="255" y="217" width="230" height="28" fill="#534498"/>
+<text x="960" y="238" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">23</text>
+<rect x="485" y="217" width="0" height="28" fill="#d08636"/>
+<text x="1028" y="238" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">0</text>
+<rect x="485" y="217" width="400" height="28" fill="#14877a"/>
+<text x="1096" y="238" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">40</text>
+<text x="35" y="286" font-weight="400" font-size="17" fill="#e4e8f8" text-anchor="start">+ positions</text>
+<rect x="255" y="265" width="590" height="28" fill="#534498"/>
+<text x="960" y="286" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">59</text>
+<rect x="845" y="265" width="0" height="28" fill="#d08636"/>
+<text x="1028" y="286" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">0</text>
+<rect x="845" y="265" width="40" height="28" fill="#14877a"/>
+<text x="1096" y="286" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">4</text>
+<text x="35" y="334" font-weight="400" font-size="17" fill="#e4e8f8" text-anchor="start">+ session scale</text>
+<rect x="255" y="313" width="540" height="28" fill="#534498"/>
+<text x="960" y="334" font-weight="700" font-size="19" fill="#b6a9ff" text-anchor="end">54</text>
+<rect x="795" y="313" width="80" height="28" fill="#d08636"/>
+<text x="1028" y="334" font-weight="700" font-size="19" fill="#ffc37b" text-anchor="end">8</text>
+<rect x="875" y="313" width="10" height="28" fill="#14877a"/>
+<text x="1096" y="334" font-weight="700" font-size="19" fill="#67efc7" text-anchor="end">1</text>
+<text x="35" y="389" font-weight="400" font-size="17" fill="#bccce2" text-anchor="start">Held-out participants 16–18    /    Video DE    /    One seed    /    Counts follow the legend order</text>
+</svg>

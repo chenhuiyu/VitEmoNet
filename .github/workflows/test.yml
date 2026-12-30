@@ -22,3 +22,6 @@ jobs:
       - run: |
           python train.py --demo --output save/demo
           python inference.py save/demo/best.keras save/demo/synthetic/test_data.npy --output save/demo/predictions.csv
+      - run: |
+          python plot_results.py
+          git diff --exit-code -- docs/benchmark.svg docs/ablation.svg
