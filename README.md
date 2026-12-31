@@ -106,3 +106,7 @@ python -m pytest -q tests
 Related work by Huiyu Chen · [SleepZzNet](https://github.com/chenhuiyu/SleepZzNet) · [OpenBCI eye movement](https://github.com/chenhuiyu/OpenBCI-EOG-Movement)
 
 When predicting, keep the matching splits.json beside the features. For an unlabeled file without a manifest, declare the original preprocessing with `--normalization trial` or `--normalization session`. This validates the mode and does not transform the input.
+
+---
+
+[Project map · 项目地图](https://github.com/chenhuiyu/chenhuiyu.github.io#项目地图--project-map) · [Eye movement](https://github.com/chenhuiyu/OpenBCI-EOG-Movement) · [Sleep staging](https://github.com/chenhuiyu/SleepZzNet)
