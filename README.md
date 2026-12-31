@@ -8,6 +8,12 @@
 
 ![On 54 participants, session-calibrated SVM scores 43.28% balanced accuracy.](docs/benchmark.svg)
 
+## The first diagnostic to run
+
+Count how often the classifier says *neutral*, then count the actual neutral labels. The 125-token model predicted neutral **510 times** for **162 neutral trials**. Even if it found every true neutral trial, at least **348** of those predictions must be wrong.
+
+Use the [fold reports](results/) to ask two separate questions. Does each emotion get recalled on unseen viewers? Does that result survive when the film clips are also unseen? Report the split and the calibration data alongside any score.
+
 ## What worked
 
 Across **1,134 real video trials**, class-balanced RBF classification on session-calibrated features achieved **47.00% accuracy, 43.28% balanced accuracy and 43.17% macro-F1**. Balanced accuracy reached 39.57% for the compact Transformer and 38.48% for the 125-token model. The latter predicted neutral 510 times across just 162 true neutral trials. Holding out both viewers and film clips reduced the SVM's balanced accuracy to 40.26%. Session calibration requires all available unlabeled trials for each person. These results are specific to the public video data.
